@@ -1,0 +1,14 @@
+threads012.wasm, copied from Burroughs's tree, where it is published with its own provenance:
+
+  source:   https://github.com/scttfrdmn/burroughs, internal/wasi/testdata/threads012/threads012.wasm
+  commit:   a581b1095fb9f7abe35eefa3ee25aa2f3719a738 (its last change there), read at Burroughs main da351b7e
+  sha256:   80d9e0f792926e68801c81d8dc51afdc7016ef7e15e0e71745f522ca726d24c4
+  bytes:    2592458
+  guest:    Burroughs's internal/wasi/testdata/threads012/guest.go.txt, the source it was built from
+
+A threaded Go wasip1 core module: it imports "burroughs" "spawn" (i32) -> (), exports _start, mstart and memory, and
+defines one shared memory (initial 36, maximum 65536 pages). Its Go port is private, so it is not rebuilt here.
+
+expected.stdout is stock Go's output for the same source, run natively, as Burroughs's provenance for the module
+records it. stderr is not part of the oracle: it carries the most spinners seen at once and the longest spin, which
+differ run to run.
