@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- **It runs in headless Chrome too, with stock Go's stdout.** The page's supervisor (`src/browser/supervisor.js`) is
+  the Node one's twin. It compiles asynchronously, because a page's main thread may not compile a large module
+  synchronously, and it collects the agents' writes by message. `scripts/chrome.js` serves the repository with
+  `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`, loads the page in
+  headless Chrome, and takes the result the page posts back.
+  - threads012's stdout is stock Go's byte for byte in 10 of 10 runs, with its rendezvous met (Google Chrome
+    159.0.8154.113, the installed one, darwin/arm64).
+  - The clocks are `performance`'s in both hosts.
 - **A threaded Go guest runs in Node, with stock Go's stdout.** The supervisor (`src/node/host.js`) runs no guest
   code. Each agent is a Worker over one shared `WebAssembly.Memory`, and a spawn posts to the supervisor, which starts
   the next Worker.

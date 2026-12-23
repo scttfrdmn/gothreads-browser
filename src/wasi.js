@@ -58,9 +58,11 @@ export function makeWASI(host) {
     return ESUCCESS;
   };
 
+  // Realtime is the wall clock; monotonic, and the process and thread clocks with it, is `performance`'s, which Node
+  // and browsers both have. A cross-origin-isolated page coarsens it to a few microseconds.
   const now = (id) => {
-    if (id === 0) return BigInt(Date.now()) * 1_000_000n; // realtime
-    return process.hrtime.bigint(); // monotonic, and the process and thread clocks as monotonic
+    if (id === 0) return BigInt(Date.now()) * 1_000_000n;
+    return BigInt(Math.round((performance.timeOrigin + performance.now()) * 1e6));
   };
 
   return {

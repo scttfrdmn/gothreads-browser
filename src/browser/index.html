@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>gothreads-browser</title>
+<pre id="out"></pre>
+<script type="module">
+  // Runs ?guest=<url> under the supervisor, shows its stdout, and posts the result to ?report=<url> when one is given
+  // (scripts/chrome.js's server). The guest's arguments are ?arg=, repeated.
+  import { run } from './supervisor.js';
+  const q = new URLSearchParams(location.search);
+  const guest = q.get('guest');
+  const report = q.get('report');
+  const out = document.getElementById('out');
+  const send = (r) => report && fetch(report, { method: 'POST', body: JSON.stringify(r) });
+  if (!guest) {
+    out.textContent = 'usage: index.html?guest=<url of a threaded Go wasip1 module>';
+  } else {
+    run(guest, { args: q.getAll('arg') }).then(
+      (r) => {
+        out.textContent = r.stdout + `\n[exit ${r.code}; ${r.started} agent(s) started; at most ${r.peak} in guest code at once${r.why ? '; ' + r.why : ''}]`;
+        send(r);
+      },
+      (e) => {
+        out.textContent = `supervisor: ${e.message}`;
+        send({ code: -1, why: `supervisor: ${e.message}`, stdout: '', stderr: '', started: 0, peak: 0 });
+      },
+    );
+  }
+</script>
