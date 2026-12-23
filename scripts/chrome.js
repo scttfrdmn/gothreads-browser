@@ -4,7 +4,9 @@
 // Runs a guest in headless Chrome: a local server gives the repository's files with the cross-origin-isolation
 // headers a SharedArrayBuffer needs, Chrome loads src/browser/index.html, and the page posts its result back here.
 //
-//   node scripts/chrome.js guest.wasm [guest args...]
+//   node scripts/chrome.js [--serial] guest.wasm [guest args...]
+//
+// --serial is the reached count's neuter (src/agentcore.js), as in src/node/host.js.
 //
 // The guest's stdout and stderr are printed as the page collected them, then the host's line on stderr, and the exit
 // code is the guest's. CHROME names the browser binary; the default is macOS's installed Google Chrome, whose version
@@ -21,9 +23,12 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const chrome = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm' };
 
-const [guest, ...args] = process.argv.slice(2);
+const argv = process.argv.slice(2);
+const serial = argv[0] === '--serial';
+if (serial) argv.shift();
+const [guest, ...args] = argv;
 if (!guest) {
-  process.stderr.write('usage: chrome.js guest.wasm [args...]\n');
+  process.stderr.write('usage: chrome.js [--serial] guest.wasm [args...]\n');
   process.exit(2);
 }
 const guestPath = relative(root, normalize(join(process.cwd(), guest)));
@@ -64,6 +69,7 @@ await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
 const q = new URLSearchParams({ guest: `/${guestPath}`, report: '/result' });
 for (const a of args) q.append('arg', a);
+if (serial) q.set('serial', '1');
 
 const profile = await mkdtemp(join(tmpdir(), 'gothreads-chrome-'));
 const version = execFileSync(chrome, ['--version'], { encoding: 'utf8' }).trim();
@@ -86,5 +92,5 @@ await rm(profile, { recursive: true, force: true });
 
 process.stdout.write(r.stdout);
 process.stderr.write(r.stderr);
-process.stderr.write(`gothreads: ${r.started} agent(s) started; at most ${r.peak} in guest code at once${r.why ? `; ${r.why}` : ''} (${version}, headless)\n`);
+process.stderr.write(`gothreads: ${r.started} agent(s) started; at most ${r.peak} executing guest code at once${serial ? ' (serial)' : ''}${r.why ? `; ${r.why}` : ''} (${version}, headless)\n`);
 process.exit(r.code < 0 ? 1 : r.code);

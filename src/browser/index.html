@@ -4,7 +4,8 @@
 <pre id="out"></pre>
 <script type="module">
   // Runs ?guest=<url> under the supervisor, shows its stdout, and posts the result to ?report=<url> when one is given
-  // (scripts/chrome.js's server). The guest's arguments are ?arg=, repeated.
+  // (scripts/chrome.js's server). The guest's arguments are ?arg=, repeated, and ?serial=1 is the reached count's
+  // neuter (src/agentcore.js).
   import { run } from './supervisor.js';
   const q = new URLSearchParams(location.search);
   const guest = q.get('guest');
@@ -14,9 +15,9 @@
   if (!guest) {
     out.textContent = 'usage: index.html?guest=<url of a threaded Go wasip1 module>';
   } else {
-    run(guest, { args: q.getAll('arg') }).then(
+    run(guest, { args: q.getAll('arg'), serial: q.get('serial') === '1' }).then(
       (r) => {
-        out.textContent = r.stdout + `\n[exit ${r.code}; ${r.started} agent(s) started; at most ${r.peak} in guest code at once${r.why ? '; ' + r.why : ''}]`;
+        out.textContent = r.stdout + `\n[exit ${r.code}; ${r.started} agent(s) started; at most ${r.peak} executing guest code at once${r.serial ? ' (serial)' : ''}${r.why ? '; ' + r.why : ''}]`;
         send(r);
       },
       (e) => {

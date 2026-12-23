@@ -21,8 +21,10 @@ non-goal). This repository is a different host for the same guests.
 - **Requirements:** the threaded profile's rows of Burroughs's host-clause census, mapped to browser primitives in its
   recon ([burroughs#1856](https://github.com/scttfrdmn/burroughs/issues/1856)). Each is held here, or recorded as a
   gap with its reason.
-- **Reached:** the peak number of Workers executing guest code at once. It must be above 1, and exactly 1 under a
-  one-Worker neuter, with the output unchanged.
+- **Reached:** the peak number of Workers executing guest code at once. It must be above 1, and exactly 1 under
+  `--serial`, its neuter, with the output unchanged. The guest's futex waits are routed through the host so that a
+  parked M is not counted. The neuter hands one baton between the agents, at blocking calls and at loop headers
+  (`src/agentcore.js`).
 
 Burroughs's test lanes do not judge this host, and this host's results are not Burroughs's.
 
